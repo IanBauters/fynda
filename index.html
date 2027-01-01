@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fynda: IKEA prices in various countries</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#ffdb00;color:#111;color-scheme:light;font:16px/1.4 "Noto Sans",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:16px;padding:clamp(16px,5vh,56px) 16px 24px}
+main{width:100%;max-width:315px;background:#fff;border-radius:22px;font-size:15px;overflow:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #0058a3;outline-offset:2px}
+.search{display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid #e8e8e8}
+.search input{flex:1;height:48px;font-size:16px;border:0;background:none;outline:0}
+.search:focus-within{box-shadow:inset 0 -2px #111}
+.search input::placeholder{color:#666}
+</style>
+</head>
+<body>
+<main>
+<label class="search"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#111" stroke-width="2" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
+<input id="q" type="search" placeholder="Search a product" aria-label="Search a product" autocomplete="off"></label>
+<style>
+#hits{padding:6px 20px 12px}
+#hits button{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:9px 0;border:0;border-bottom:1px solid #e8e8e8;background:none;text-align:left;cursor:pointer}
+#hits button:last-child{border:0}
+#hits img{width:40px;height:40px;object-fit:contain;flex:none}
+#hits span span{display:block;font-size:13px;color:#666}
+#hits p{margin:20px 0 8px;color:#666}
+#card{padding:20px 20px 10px}
+.pic{height:150px;display:flex;justify-content:center}
+.pic img{height:100%;max-width:100%;object-fit:contain}
+h1{font-size:20px;line-height:1.2;margin:16px 0 2px}
+#desc{margin:0;color:#666;font-size:14px}
+#colours{display:flex;flex-wrap:wrap;margin:4px 0 0 -12px}
+#colours button{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;border-radius:50%}
+#colours i{background-size:cover;background-position:center;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+#colours [aria-pressed=true] i{outline:2px solid #111;outline-offset:3px}
+ul{list-style:none;margin:6px 0 0;padding:0}
+li+li{border-top:1px solid #e8e8e8}
+li>*{display:flex;align-items:center;gap:12px;min-height:54px;color:inherit;text-decoration:none}
+li svg{width:30px;height:30px;flex:none;border-radius:50%}
+li b{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;border:1.5px solid #111;border-radius:99px;padding:3px 12px}
+li .low b{background:#ffdb00;font-weight:700}
+li button{width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+li .wait b{color:#999;border-color:#ccc}
+li a:hover b,li button:hover b{background:#111;color:#fff}
+li .no{color:#666}li .no svg{filter:grayscale(1);opacity:.45}li .no b{border:0;font-weight:400;padding-right:0}
+html{height:100%;background:#ffdb00;overflow:hidden}
+body{min-height:0;overflow:hidden;padding:var(--top,38px) 16px 0}
+main{flex:none;height:calc(414px + var(--photo,150px));display:flex;flex-direction:column}
+.search{flex:none}
+#hits{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#hits button:focus-visible{outline-offset:-3px}
+#card{flex:1;min-height:0;display:flex;flex-direction:column}
+#card>*{flex:none}
+#card .pic{flex:0 1 var(--photo,150px);min-height:0;position:relative}
+#card .pic img{position:absolute;inset:0;width:100%;height:100%}
+h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#colours{flex-wrap:nowrap;overflow-x:auto;margin-right:-20px;scrollbar-width:none}
+#colours::-webkit-scrollbar{display:none}
+#colours button{flex:none}
+#prices{margin-top:auto;padding-top:6px}
+[hidden]{display:none!important}
+</style>
+<div id="hits" hidden></div>
+<section id="card" aria-live="polite">
+<div class="pic" id="pic"></div><h1 id="name"></h1><p id="desc"></p><div id="colours" role="group" aria-label="Colour"></div><ul id="prices"></ul>
+</section>
+</main>
+<style>
+#go{flex:none;display:flex;flex-direction:column;align-items:center}
+#go::before{content:"";width:18px;height:18px;border-radius:50%;background:#fff}
+#go::after{content:"";order:1;width:2px;height:var(--line,52px);margin:6px 0;background:#fff}
+#go p{order:2;white-space:nowrap;margin:4px 0 0;color:#111;text-align:center;font-size:clamp(13px,4.3vw,16px);font-weight:600;line-height:1.35}
+#go small{display:block;margin-top:6px;font-size:13px;font-weight:400}
+</style>
+<div id="go"><p>Check IKEA prices in various countries<small>Not affiliated with IKEA.</small></p></div>
+<script>
+{
+const SOURCE='https://sik.search.blue.cdtapps.com/',START='20275814';
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+// The order decides which country comes first when prices are the same.
+const COUNTRIES=[
+ ['be','en','Belgium','<path fill="#1a1a1a" d="M0 0h14v40H0z"/><path fill="#fdda24" d="M13 0h14v40H13z"/><path fill="#ef3340" d="M27 0h13v40H27z"/>'],
+ ['fr','fr','France','<path fill="#0055a4" d="M0 0h14v40H0z"/><path fill="#f1f1f1" d="M13 0h14v40H13z"/><path fill="#ef4135" d="M27 0h13v40H27z"/>'],
+ ['nl','en','Netherlands','<path fill="#ae1c28" d="M0 0h40v14H0z"/><path fill="#f1f1f1" d="M0 13h40v14H0z"/><path fill="#21468b" d="M0 27h40v13H0z"/>'],
+ ['de','en','Germany','<path fill="#1a1a1a" d="M0 0h40v14H0z"/><path fill="#d00" d="M0 13h40v14H0z"/><path fill="#ffce00" d="M0 27h40v13H0z"/>']
+].map(([id,lang,name,flag])=>({id,lang,name,flag}));
+const euro=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR'}).format(n);
+const plain=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const ikea=u=>/^https:\/\/www\.ikea\.com\//.test(u||'')?u:'';
+const photo=(p,size)=>{const u=ikea(p.mainImageUrl);return u&&u.split('?')[0]+'?f='+size};
+
+// ---- Fit the page in the window ----
+// First the empty space and the line get smaller, then the photo. Very small windows scale the page.
+let wide=0;
+function fit(){
+  const h=innerHeight,w=innerWidth;
+  // A phone keyboard makes the window lower. The box must not change then.
+  if(w===wide&&document.activeElement===$('q')&&matchMedia('(pointer:coarse)').matches)return;
+  wide=w;
+  const part=(from,to)=>Math.min(1,Math.max(0,(h-from)/(to-from))),b=document.body.style;
+  b.zoom=1;
+  b.setProperty('--photo',100+50*part(662,712)+'px');
+  b.setProperty('--line',16+36*part(712,748)+'px');
+  b.setProperty('--top',12+26*part(748,786)+18*part(786,822)+'px');
+  const need=$('go').offsetTop+$('go').offsetHeight+12;
+  if(need>h)b.zoom=Math.floor(h/need*1000)/1000;
+}
+addEventListener('resize',fit);$('q').addEventListener('blur',()=>setTimeout(fit,300));fit();
+
+// ---- Price source ----
+const kept=new Map(),KEEP=30*60*1000;
+async function ask(c,q,size){
+  const url=`${SOURCE}${c.id}/${c.lang}/search-result-page?q=${encodeURIComponent(q)}&size=${size}`;
+  const old=kept.get(url);
+  if(old&&Date.now()-old.at<KEEP)return old.items;
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),15000);
+  try{
+    const r=await fetch(url,{signal:stop.signal});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const list=(await r.json())?.searchResultPage?.products?.main?.items;
+    if(!Array.isArray(list))throw new Error('Unknown answer');
+    const items=list.map(i=>i.product).filter(p=>p?.itemNo);
+    kept.set(url,{at:Date.now(),items});
+    return items;
+  }finally{clearTimeout(timer)}
+}
+async function look(c,no){
+  try{
+    const p=(await ask(c,no,3)).find(p=>p.itemNo===no||p.itemNoGlobal===no);
+    if(!p)return{c,state:'none'};
+    const s=p.salesPrice;
+    if(typeof s?.numeral!=='number'||s.currencyCode!=='EUR')throw new Error('No euro price');
+    return{c,state:'ok',p,price:s.numeral,url:ikea(p.pipUrl)};
+  }catch{return{c,state:'error'}}
+}
+
+// ---- Colour circles ----
+// English words, and French words for products that only France sells.
+const TINTS=[
+ [/black-brown|brun noir/,'#3b302b'],[/red-brown|brun rouge/,'#7a3f2c'],[/walnut|noyer/,'#8a5d3f'],[/dark\w* oak|brown.*oak/,'#8b6a48'],[/\boak|chene/,'#dcc7a3'],
+ [/birch|bouleau/,'#e6d0a8'],[/beech|hetre/,'#d9b48a'],[/\bash\b|frene/,'#dfcaa6'],[/\bpine\b|\bpin\b/,'#e3bf87'],[/acacia/,'#a5673f'],[/bamboo|bambou/,'#dcb878'],[/rattan|rotin/,'#cda66d'],
+ [/gloss\w* white|brillant blanc/,'gloss'],[/off-white|ecru/,'#f3eee2'],[/anthracite/,'#3c4043'],[/dark gr[ea]y|gris fonce/,'#55585b'],[/light gr[ea]y|gris clair/,'#cfd1d1'],[/gr[ea]y-beige|gris-beige/,'#bdb3a3'],[/gr[ea]y\b|\bgris/,'#9a9d9f'],
+ [/dark blue|bleu fonce/,'#1f3658'],[/light blue|bleu clair/,'#a9c8de'],[/turquoise/,'#3aa6a6'],[/\bblue|\bbleu/,'#2f6aa8'],
+ [/dark green|vert fonce/,'#2d4a38'],[/light green|vert clair/,'#b5cfae'],[/\bgreen|\bvert\b/,'#5d8a5b'],[/yellow|jaune/,'#f0c83c'],[/orange/,'#e07b35'],[/\bpink|\brose\b/,'#e9b3bb'],[/\bred\b|rouge/,'#b9322f'],[/purple|lilac|violet/,'#7d5a94'],
+ [/beige|natural|naturel/,'#dfd2b8'],[/dark brown|brun fonce/,'#4f3626'],[/\bbrown|\bbrun\b|marron/,'#82583a'],[/\bgold|brass|laiton|dore/,'#c9a452'],[/silver|stainless|chrome|aluminium|galvani|argent|inox/,'#c3c7c9'],
+ [/white|blanc/,'#ffffff'],[/black|\bnoir/,'#1d1d1d']];
+const tint=word=>TINTS.find(([r])=>r.test(word))?.[1];
+function paint(v){
+  const parts=plain(v.design).split('/').map(tint).filter(Boolean),[a,b]=parts;
+  if(a==='gloss')return'linear-gradient(135deg,#fff 45%,#d5dbe0 50%,#fff 55%)';
+  if(a&&b&&a!==b&&b!=='gloss')return`linear-gradient(135deg,${a} 50%,${b} 50%)`;
+  if(a)return a;
+  const hex=v.hex?.find(h=>/^[0-9a-f]{6}$/i.test(h));
+  if(hex)return'#'+hex;
+  const u=photo({mainImageUrl:v.image},'xxs');
+  return u?`#fff url("${encodeURI(u)}") center/cover`:'#ddd';
+}
+const brief=p=>({no:p.itemNo,design:p.validDesignText||'',size:p.itemMeasureReferenceText||'',image:p.mainImageUrl,hex:p.colors?.map(c=>c.hex)});
+function gather(answers,current){
+  const all=new Map();
+  for(const{p}of answers)if(p)for(const v of[p,...(p.gprDescription?.variants||[])].map(brief)){
+    const had=all.get(v.no);
+    if(!had)all.set(v.no,v);else had.hex??=v.hex;
+  }
+  const size=all.get(current)?.size,seen=new Set();
+  return[...all.values()].filter(v=>v.no===current||v.size===size)
+    .sort((a,b)=>a.no===current?-1:b.no===current?1:0)
+    .filter(v=>{const k=plain(v.design);return k&&!seen.has(k)&&seen.add(k)});
+}
+
+// ---- Product card ----
+let turn=0,circles=[];
+const line=p=>[p.typeName,(p.itemMeasureReferenceText||'').replace(/(\d)x(?=\d)/g,'$1×'),p.validDesignText].filter(Boolean).join(', ');
+function head(p){
+  const u=photo(p,'s');
+  if($('pic').dataset.u!==u){$('pic').dataset.u=u;$('pic').replaceChildren(...(u?[el('img',{src:u,alt:'',referrerPolicy:'no-referrer'})]:[]))}
+  $('name').textContent=p.name||'';
+  $('desc').textContent=line(p);
+}
+function drawCircles(no){
+  const at=$('colours').scrollLeft;
+  $('colours').hidden=circles.length<2;
+  $('colours').replaceChildren(...circles.map(v=>{
+    const i=el('i');i.style.background=paint(v);
+    const b=el('button',{type:'button',title:v.design,onclick:()=>v.no!==no&&show({...current,itemNo:v.no,mainImageUrl:v.image,validDesignText:v.design},true)},i);
+    b.setAttribute('aria-label',v.design);b.setAttribute('aria-pressed',v.no===no);b.dataset.no=v.no;return b;
+  }));
+  $('colours').scrollLeft=at;
+}
+function row(a,low,again){
+  const flag=el('span');flag.innerHTML=`<svg viewBox="0 0 40 40" aria-hidden="true">${a.c.flag}</svg>`;
+  const kids=[flag.firstChild,a.c.name,el('b',{textContent:{wait:'…',none:'Not sold',error:'Try again'}[a.state]||euro(a.price)})];
+  if(a.state==='ok'&&a.url)return el('li',{},el('a',{href:a.url,target:'_blank',rel:'noreferrer',className:low?'low':''},...kids));
+  if(a.state==='error')return el('li',{},el('button',{type:'button',onclick:again},...kids));
+  return el('li',{},el('div',{className:{wait:'wait',none:'no'}[a.state]||(low?'low':'')},...kids));
+}
+function drawPrices(answers,again){
+  const sold=answers.filter(a=>a.state==='ok').map(a=>a.price),min=Math.min(...sold);
+  // A missing answer can be the lowest price, so then no price is marked.
+  const mark=!answers.some(a=>a.state==='error'||a.state==='wait')&&Math.max(...sold)>min;
+  const rank=a=>({ok:a.price,error:1e8,none:1e9}[a.state]??0);
+  $('prices').replaceChildren(...[...answers].sort((a,b)=>rank(a)-rank(b)).map(a=>row(a,mark&&a.price===min,again)));
+}
+let current=null;
+async function show(p,keepCircles){
+  const mine=++turn,no=p.itemNo;
+  current=p;
+  history.replaceState(null,'','#'+no);
+  if(p.name)head(p);
+  if(!keepCircles)circles=[];
+  drawCircles(no);
+  if(keepCircles)document.querySelector(`#colours [data-no="${no}"]`)?.focus();
+  drawPrices(COUNTRIES.map(c=>({c,state:'wait'})));
+  const answers=await Promise.all(COUNTRIES.map(c=>look(c,no)));
+  if(mine!==turn)return;
+  const words=[...answers].sort((a,b)=>(a.c.id==='fr')-(b.c.id==='fr')),found=words.find(a=>a.p)?.p;
+  if(found){current=found;head(found)}
+  else if(!p.name){$('name').textContent=answers.some(a=>a.state==='error')?'IKEA does not answer':'Product not found';$('desc').textContent='Item '+no}
+  const fresh=gather(words,no);
+  if(!keepCircles)circles=fresh;
+  else for(const v of fresh)if(!circles.some(c=>c.no===v.no||plain(c.design)===plain(v.design)))circles.push(v);
+  const had=document.activeElement?.closest?.('#colours');
+  drawCircles(no);
+  if(had)document.querySelector(`#colours [data-no="${no}"]`)?.focus();
+  drawPrices(answers,()=>show(current,true));
+}
+
+// ---- Search ----
+let timer,hunt=0,first=null,wantFirst=false;
+const say=t=>$('hits').replaceChildren(el('p',{textContent:t}));
+function pick(p){hunt++;clearTimeout(timer);$('q').value='';$('hits').hidden=true;$('card').hidden=false;show(p)}
+async function search(q){
+  const mine=++hunt;
+  const number=q.match(/(?:^|\D)(\d{3})[. ]?(\d{3})[. ]?(\d{2})(?:\D*$|\D)/);
+  if(number)return pick({itemNo:number.slice(1).join('')});
+  try{
+    // Belgium first. A product that Belgium does not sell can be in the Netherlands.
+    let items=await ask(COUNTRIES[0],q,12);
+    if(mine!==hunt)return;
+    if(!items.length){items=await ask(COUNTRIES[2],q,12);if(mine!==hunt)return}
+    if(!items.length)return say(`Nothing found for “${q}”.`);
+    first=items[0];
+    if(wantFirst)return pick(first);
+    $('hits').scrollTop=0;
+    $('hits').replaceChildren(...items.map(p=>el('button',{type:'button',onclick:()=>pick(p)},
+      el('img',{src:photo(p,'xxs'),alt:'',referrerPolicy:'no-referrer'}),
+      el('span',{},el('strong',{textContent:p.name}),el('span',{textContent:line(p)})))));
+  }catch{if(mine===hunt)say('IKEA does not answer. Try again.')}
+}
+$('q').oninput=()=>{
+  const q=$('q').value.trim();
+  clearTimeout(timer);hunt++;first=null;wantFirst=false;
+  $('hits').hidden=!q;$('card').hidden=!!q;
+  if(!q)return;
+  if(!$('hits').querySelector('button'))say('Searching…');
+  if(q.length>1)timer=setTimeout(()=>search(q),350);
+};
+$('q').onkeydown=e=>{
+  const q=$('q').value.trim();
+  if(e.key!=='Enter'||!q)return;
+  e.preventDefault();
+  if(first)return pick(first);
+  wantFirst=true;clearTimeout(timer);search(q);
+};
+const fromHash=()=>location.hash.match(/^#(\d{8})$/)?.[1];
+addEventListener('hashchange',()=>{const no=fromHash();if(no&&no!==current?.itemNo)show({itemNo:no})});
+show({itemNo:fromHash()||START});
+}
+</script>
+</body></html>
