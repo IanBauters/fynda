@@ -51,7 +51,7 @@ li .wait b{color:#999;border-color:#ccc}
 li a:hover b,li button:hover b{background:#111;color:#fff}
 li .no{color:#666}li .no svg{filter:grayscale(1);opacity:.45}li .no b{border:0;font-weight:400;padding-right:0}
 html{height:100%;background:#ffdb00;overflow:hidden}
-body{min-height:0;overflow:hidden;padding:var(--top,38px) 16px 0}
+body{min-height:0;overflow:hidden;padding:var(--top,27px) 16px 0}
 main{flex:none;height:calc(414px + var(--photo,150px));display:flex;flex-direction:column}
 .search{flex:none}
 #hits{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -78,7 +78,7 @@ h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #go::before{content:"";width:18px;height:18px;border-radius:50%;background:#fff}
 #go::after{content:"";order:1;width:2px;height:var(--line,52px);margin:6px 0;background:#fff}
 #go p{order:2;white-space:nowrap;margin:4px 0 0;color:#111;text-align:center;font-size:clamp(13px,4.3vw,16px);font-weight:600;line-height:1.35}
-#logo{flex:none;height:26px;width:auto;overflow:visible;fill:#025ab0}
+#logo{flex:none;height:26px;width:auto;align-self:flex-start;margin:0 0 calc(var(--top,27px) - 16px) calc(var(--top,27px) - 16px);overflow:visible;fill:#025ab0}
 #go small{display:block;margin-top:6px;font-size:13px;font-weight:400}
 </style>
 <div id="go"><p>Check IKEA prices in various countries<small>Not affiliated with IKEA.</small></p></div>
@@ -107,11 +107,13 @@ function fit(){
   // A phone keyboard makes the window lower. The box must not change then.
   if(w===wide&&document.activeElement===$('q')&&matchMedia('(pointer:coarse)').matches)return;
   wide=w;
-  const part=(from,to)=>Math.min(1,Math.max(0,(h-34-from)/(to-from))),b=document.body.style;
+  // --top is the space above, below and to the left of the logo.
+  const side=matchMedia('(min-width:720px)').matches;
+  const part=(from,to)=>Math.min(1,Math.max(0,(h-(side?46:34)-from)/(to-from))),b=document.body.style;
   b.zoom=1;
-  b.setProperty('--photo',100+50*part(662,712)+'px');
-  b.setProperty('--line',16+36*part(712,748)+'px');
-  b.setProperty('--top',12+26*part(748,786)+18*part(786,822)+'px');
+  b.setProperty('--photo',100+50*part(662,736)+'px');
+  b.setProperty('--line',16+36*part(690,748)+'px');
+  b.setProperty('--top',(side?20:14)+7*part(748,786)+9*part(786,822)+'px');
   const need=$('go').offsetTop+$('go').offsetHeight+12;
   if(need>h)b.zoom=Math.floor(h/need*1000)/1000;
 }
