@@ -6,6 +6,7 @@
 <title>Fynda: IKEA prices in various countries</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Crect width='160' height='160' rx='36' fill='%23ffdb00'/%3E%3Cpath transform='translate(40 30)' d='M0 0H88L66 31L88 62H42V100H0Z'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:#ffdb00;color:#111;color-scheme:light;font:16px/1.4 "Noto Sans",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:16px;padding:clamp(16px,5vh,56px) 16px 24px}
@@ -75,10 +76,11 @@ h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #go{flex:none;display:flex;flex-direction:column;align-items:center}
 #go::before{content:"";width:18px;height:18px;border-radius:50%;background:#fff}
 #go::after{content:"";order:1;width:2px;height:var(--line,52px);margin:6px 0;background:#fff}
-#go p{order:2;white-space:nowrap;margin:4px 0 0;color:#111;text-align:center;font-size:clamp(13px,4.3vw,16px);font-weight:600;line-height:1.35}
-#go small{display:block;margin-top:6px;font-size:13px;font-weight:400}
+#go p{order:2;white-space:nowrap;margin:4px 0 0;color:#111;text-align:center;font-size:14px;font-weight:600;line-height:1.35}
+#logo{order:2;height:26px;width:auto;margin:4px 0 6px;fill:#111}
+#go small{display:block;margin-top:3px;font-size:13px;font-weight:400}
 </style>
-<div id="go"><p>Check IKEA prices in various countries<small>Not affiliated with IKEA.</small></p></div>
+<div id="go"><svg id="logo" viewBox="0 0 502 100" role="img" aria-label="Fynda"><path d="M0 0H88L66 31L88 62H42V100H0Z"/><path transform="translate(96)" d="M0 0H36L50 25L64 0H100L70 54V100H30V54Z"/><path transform="translate(208)" d="M0 0H36L56 36V0H92V100H56L36 64V100H0Z"/><path transform="translate(312)" d="M0 0H42A50 50 0 0 1 42 100H0Z"/><path transform="translate(402)" d="M50 0L100 100H66L50 70L34 100H0Z"/></svg><p>Check IKEA prices in various countries<small>Not affiliated with IKEA.</small></p></div>
 <script>
 {
 const SOURCE='https://sik.search.blue.cdtapps.com/',START='20275814';
@@ -104,7 +106,7 @@ function fit(){
   // A phone keyboard makes the window lower. The box must not change then.
   if(w===wide&&document.activeElement===$('q')&&matchMedia('(pointer:coarse)').matches)return;
   wide=w;
-  const part=(from,to)=>Math.min(1,Math.max(0,(h-from)/(to-from))),b=document.body.style;
+  const part=(from,to)=>Math.min(1,Math.max(0,(h-20-from)/(to-from))),b=document.body.style;
   b.zoom=1;
   b.setProperty('--photo',100+50*part(662,712)+'px');
   b.setProperty('--line',16+36*part(712,748)+'px');
