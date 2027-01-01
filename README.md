@@ -1,4 +1,4 @@
-# Fynda 0.7
+# Fynda 0.8
 
 ## Purpose
 
