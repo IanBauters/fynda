@@ -1,4 +1,4 @@
-# Fynda 0.9
+# Fynda 1.0
 
 ## Purpose
 
@@ -7,7 +7,7 @@ The lowest price is at the top.
 
 "Fynda" is a Swedish word. It means "to find a bargain".
 
-This project is not affiliated with IKEA.
+FYNDA is not affiliated with IKEA.
 
 ## Open the page on a Mac
 
